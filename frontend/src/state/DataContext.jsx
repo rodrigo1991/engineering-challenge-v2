@@ -1,12 +1,18 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useState } from "react";
 
 const DataContext = createContext();
 
-export function DataProvider({ children }) {
-  const [items, setItems] = useState([]);
+const API_URL = import.meta.env.VITE_API_URL;
+console.log("🚀 ~ API_URL:", API_URL);
 
-  const fetchItems = useCallback(async () => {
-    const res = await fetch('http://localhost:4001/api/items?limit=500'); // Intentional bug: backend ignores limit
+export function DataProvider({ children }) {
+  const [items, setItems] = useState(null);
+
+  const fetchItems = useCallback(async (q, page, limit, signal) => {
+    const res = await fetch(
+      `${API_URL}/api/items?q=${encodeURIComponent(q)}&page=${page}&limit=${limit}`,
+      { signal },
+    );
     const json = await res.json();
     setItems(json);
   }, []);
